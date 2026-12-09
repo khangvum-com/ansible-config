@@ -13,10 +13,10 @@
       when: "'dcs' in group_names"
     - include_role:
         name: windows_domain_join
-      when: "'containers' not in group_names"
+      when: "'windows' in group_names"
     - include_role:
         name: linux_domain_join
-      when: "'containers' in group_names"
+      when: "'linux' in group_names"
     - include_role:
         name: domain_user_configuration
       when: inventory_hostname == "KVM-DC01"

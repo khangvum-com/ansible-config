@@ -2,9 +2,7 @@
 - name: Windows Variables Load
   ansible.builtin.include_vars:
     file: ../../../variables/os_var/windows_var.yml
-  when: 
-    - inventory_hostname != "KVM-SRV02"
-    - "'containers' not in group_names"
+  when: "'windows' in group_names"
 - name: Gather Windows Host Information
   ansible.windows.win_powershell:
     script: |
@@ -13,19 +11,15 @@
       $Ansible.Result = $osInfo
       $Ansible.Changed = $false
   register: windows_info
-  when: 
-    - inventory_hostname != "KVM-SRV02"
-    - "'containers' not in group_names"
+  when: "'windows' in group_names"
 - debug: 
     msg: "{{ windows_info }}"
-  when: 
-    - inventory_hostname != "KVM-SRV02"
-    - "'container' not in group_names"
+  when: "'windows' in group_names"
 
 - name: ESXi Variables Load
   ansible.builtin.include_vars:
     file: ../../../variables/os_var/esxi_var.yml
-  when: inventory_hostname == "KVM-SRV02"
+  when: "'esxi' in group_names"
 - name: Gather ESXi Host Information
   delegate_to: localhost
   community.vmware.vmware_host_facts:
@@ -35,27 +29,27 @@
     validate_certs: false
   register: esxi_info
   ignore_errors: true # Prevent failure if ESXi host is unreachable
-  when: inventory_hostname == "KVM-SRV02"
+  when: "'esxi' in group_names"
 - name: Reachability Status Set
   ansible.builtin.set_fact:
     esxi_reachable: "{{ esxi_info is succeeded }}"
-  when: inventory_hostname == "KVM-SRV02"
+  when: "'esxi' in group_names"
 - name: EXSi Host Information Debug
   ansible.builtin.debug:
     msg: "{{ esxi_info.ansible_facts | default('ESXi host is unreachable. Skipping dependent tasks.') }}"
-  when: inventory_hostname == "KVM-SRV02"
+  when: "'esxi' in group_names"
 
 - name: Linux Variables Load
   ansible.builtin.include_vars:
     file: ../../../variables/os_var/linux_var.yml
-  when: "'containers' in group_names"
+  when: "'linux' in group_names"
 - name: Gather Linux Host Information
   ansible.builtin.setup:
     filter:
       - ansible_hostname
       - ansible_distribution*
   register: linux_info
-  when: "'containers' in group_names"
+  when: "'linux' in group_names"
 - debug:
     msg: "{{ linux_info }}"
-  when: "'containers' in group_names"
+  when: "'linux' in group_names"

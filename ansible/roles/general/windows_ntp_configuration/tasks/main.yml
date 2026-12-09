@@ -41,7 +41,7 @@
   when:
     - "'vms' in group_names"
     - inventory_hostname != "KVM-DC01"
-    - "'containers' not in group_names" # Exclude Linux hosts
+    - "'windows' in group_names"
 
 - name: NTPServer Register Key Removal for Other Windows Hosts in Domain (If Any)
   ansible.windows.win_regedit:
@@ -51,7 +51,7 @@
   when:
     - "'vms' in group_names"
     - inventory_hostname != "KVM-DC01"
-    - "'containers' not in group_names" # Exclude Linux hosts
+    - "'windows' in group_names"
 
 # NTP Server Configuration for Standalone Windows Hosts
 - name: NTP Server Configuration for Standalone Windows Hosts
@@ -74,4 +74,4 @@
       }
   when:
     - "'servers' in group_names"
-    - inventory_hostname != "KVM-SRV02"
+    - "'windows' in group_names"
