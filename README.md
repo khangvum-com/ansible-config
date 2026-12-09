@@ -337,3 +337,17 @@ To **_bypass interactive prompts_** during automated runs or continuous deployme
 ```bash
 ansible-playbook site.yml -i inventory.yml --vault-password-file "<PASSWORD_FILE_PATH>"
 ```
+
+> [!TIP]
+> Store the **_vault password outside_** the **_repository_** (such as `~/.vault_pass`) with **_restricted permissions_** so it cannot be accidentally committed or read by other local users:
+>
+> ```bash
+> printf '%s\n' 'your-vault-password' > ~/.vault_pass
+> chmod 600 ~/.vault_pass
+> ```
+>
+> Then **_run the playbook_** using the **_password file path_**:
+>
+> ```bash
+> ansible-playbook site.yml -i inventory.yml --vault-password-file ~/.vault_pass
+> ```
