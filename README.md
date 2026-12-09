@@ -34,6 +34,11 @@ flowchart LR
                                                       **Storage:** 200GB
                                                       **OS:** Windows Server 2025
                                                       **Role:** SQL Server`")]
+  SRV01 --> DB02[KVM-DB02] -- specs --- DB02_SPECS[("`**CPU:** 4 vCPU
+                                                      **RAM:** 16GB
+                                                      **Storage:** 200GB
+                                                      **OS:** Ubuntu Server 26.04
+                                                      **Role:** Database & BaaS Server`")]
   SRV01 --> DC01[KVM-DC01] -- specs --- DC01_SPECS[("`**CPU:** 2 vCPU
                                                       **RAM:** 8GB
                                                       **Storage:** 100GB
@@ -104,9 +109,9 @@ flowchart LR
   %% Styling
   class SRV01 hosts
   classDef hosts fill:#f1c232,stroke:#000,color:#000
-  class DB01,DC01,DC02,IAM01,MEDIA01,MGMT01,MONITOR01,NAS01,ROUTER01,SECURITY01,VPN01,VPN02,WEB01,WRK01,WRK02,WRK03,WRK04 vms
+  class DB01,DB02,DC01,DC02,IAM01,MEDIA01,MGMT01,MONITOR01,NAS01,ROUTER01,SECURITY01,VPN01,VPN02,WEB01,WRK01,WRK02,WRK03,WRK04 vms
   classDef vms fill:#7ea6e0,stroke:#000,color:#000
-  class SRV01_SPECS,DB01_SPECS,DC01_SPECS,DC02_SPECS,IAM01_SPECS,MEDIA01_SPECS,MGMT01_SPECS,MONITOR01_SPECS,NAS01_SPECS,ROUTER01_SPECS,SECURITY01_SPECS,VPN01_SPECS,VPN02_SPECS,WEB01_SPECS,WRK01_SPECS,WRK02_SPECS,WRK03_SPECS,WRK04_SPECS specs
+  class SRV01_SPECS,DB01_SPECS,DB02_SPECS,DC01_SPECS,DC02_SPECS,IAM01_SPECS,MEDIA01_SPECS,MGMT01_SPECS,MONITOR01_SPECS,NAS01_SPECS,ROUTER01_SPECS,SECURITY01_SPECS,VPN01_SPECS,VPN02_SPECS,WEB01_SPECS,WRK01_SPECS,WRK02_SPECS,WRK03_SPECS,WRK04_SPECS specs
   classDef specs fill:#d3d3d3,stroke:#000,color:#000
 ```
 
