@@ -7,5 +7,6 @@ services:
       dockerfile: ansible-docker-settings/Dockerfile
     volumes:
       - ./ansible:/opt/ansible
+      - ${HOME}/.vault_pass:/root/.vault_pass:ro
     environment:
       - ANSIBLE_CONFIG=/opt/ansible/ansible.cfg
