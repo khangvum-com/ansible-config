@@ -1,7 +1,7 @@
 ---
 # Windows VM Configuration
 - name: Windows VM Configuration
-  hosts: vms:!containers
+  hosts: vms:&windows
   gather_facts: false
   tags: windows_vm_configuration
   vars_files:
@@ -28,7 +28,7 @@
 
 # Linux VM Configuration
 - name: Linux VM Configuration
-  hosts: containers
+  hosts: vms:&linux
   gather_facts: false
   tags: linux_vm_configuration
   vars_files:
