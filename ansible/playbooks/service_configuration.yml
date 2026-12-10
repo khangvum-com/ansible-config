@@ -12,7 +12,7 @@
 
 # Container Deployment
 - name: Container Deployment
-  hosts: all:!KVM-SRV02
+  hosts: all:!esxi
   gather_facts: false
   tags: container_deployment
   vars_files:
@@ -31,10 +31,10 @@
       when: "'containers' in group_names"
     - include_role:
         name: node_exporter_deployment
-      when: "'containers' in group_names"
+      when: "'linux' in group_names"
     - include_role:
         name: windows_exporter_deployment
-      when: "'containers' not in group_names"
+      when: "'windows' in group_names"
     # KVM-SRV01
     - include_role:
         name: jellyfin_windows_deployment
