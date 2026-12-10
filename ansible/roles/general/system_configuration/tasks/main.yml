@@ -62,4 +62,4 @@
     state: present
   when:
     - "'workstations' not in group_names" # Exclude Windows client hosts
-    - "'containers' not in group_names"   # Exclude Linux hosts
+    - "'windows' in group_names"
