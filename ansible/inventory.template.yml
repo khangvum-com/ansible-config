@@ -82,6 +82,18 @@ all:
                 - name: "KVM-SRV01-SW02"
                   adapter: "Wi-Fi"
                   ip: {{ DB01_SW02_IP }}
+            KVM-DB02:
+              ansible_host: {{ DB02_IP_ADDRESS }}
+              computer_name: KVM-DB02
+              ansible_user: {{ USERNAME }}
+              ansible_password: {{ PASSWORD }}
+              v_switches:
+                - name: "KVM-SRV01-SW01"
+                  adapter: "Ethernet"
+                  ip: {{ DB02_SW01_IP }}
+                - name: "KVM-SRV01-SW02"
+                  adapter: "Wi-Fi"
+                  ip: {{ DB02_SW02_IP }}
         infrastructure:
           hosts:
             KVM-ROUTER01:
@@ -211,3 +223,27 @@ all:
                 - name: "KVM-SRV01-SW02"
                   adapter: "Wi-Fi"
                   ip: {{ IAM01_SW02_IP }}
+
+    windows:
+      hosts:
+        KVM-SRV01: {}
+        KVM-DC01: {}
+        KVM-DC02: {}
+        KVM-WEB01: {}
+        KVM-DB01: {}
+        KVM-ROUTER01: {}
+        KVM-WRK01: {}
+        KVM-WRK03: {}
+    linux:
+      hosts:
+        KVM-DB02: {}
+        KVM-MEDIA01: {}
+        KVM-MGMT01: {}
+        KVM-MONITOR01: {}
+        KVM-NAS01: {}
+        KVM-SECURITY01: {}
+        KVM-VPN01: {}
+        KVM-IAM01: {}
+    esxi:
+      hosts:
+        KVM-SRV02: {}
