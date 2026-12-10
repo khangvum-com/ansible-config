@@ -1,7 +1,7 @@
 ---
 # Global Configuration
 - name: Global Configuration
-  hosts: servers:!KVM-SRV02
+  hosts: servers:&windows
   gather_facts: false
   tags: global_configuration
   vars_files:
@@ -23,7 +23,7 @@
 
 # Hyper-V Host Configuration
 - name: Hyper-V Host Configuration
-  hosts: servers:!KVM-SRV02
+  hosts: servers:&windows
   gather_facts: false
   tags: hyper-v_host_configuration
   vars_files:
@@ -52,6 +52,6 @@
     - include_role:
         name: esxi_vm_deployment
       when:
-        - inventory_hostname == "KVM-SRV02"
+        - "'esxi' in group_names"
         - esxi_reachable | default(false)
         
