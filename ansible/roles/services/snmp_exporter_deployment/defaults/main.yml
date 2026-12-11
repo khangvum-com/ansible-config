@@ -1,0 +1,2 @@
+---
+snmp_exporter_parent_dir: "/home/{{ ansible_user }}/docker/snmp_exporter"
