@@ -1,6 +1,5 @@
 ---
 # Tailscale
-tailscale_parent_dir: "/home/{{ ansible_user }}/docker/tailscale"
 tailnet_id: {{ TAILNET_ID }}
 
 tailscale_authentication_key: {{ TAILSCALE_AUTHENTICATION_KEY }}  # Must update every 90 days, Reuseable ON
@@ -22,8 +21,6 @@ tailscale_devices:
     id: {{ TAILSCALE_IPAD-PRO-11-GEN-3_ID }}
 
 # Nginx Proxy Manager (NPM)
-npm_parent_dir: "/home/{{ ansible_user }}/docker/npm"
-
 docker_services:
   - name: adguardhome
     forward_host: "{{ hostvars['KVM-MGMT01'].ansible_host }}"

@@ -1,0 +1,2 @@
+---
+tailscale_parent_dir: "/home/{{ ansible_user }}/docker/tailscale"

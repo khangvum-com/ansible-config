@@ -1,0 +1,2 @@
+---
+home_assistant_parent_dir: "/home/{{ ansible_user }}/docker/home_assistant"
