@@ -1,0 +1,3 @@
+---
+motion_parent_dir: "/home/{{ ansible_user }}/docker/motion"
+security_mount_dir: /mnt/nas/security
