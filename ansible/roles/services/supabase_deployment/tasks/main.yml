@@ -1,0 +1,191 @@
+---
+# Reference: https://supabase.com/docs/guides/self-hosting/docker
+- name: Linux Variables Load
+  ansible.builtin.include_vars:
+    file: ../../../variables/os_var/linux_var.yml
+
+- name: Git Installation
+  ansible.builtin.apt:
+    name: git
+    state: present
+
+- name: Supabase Directory Creation
+  ansible.builtin.file:
+    path: "{{ supabase_parent_dir }}"
+    state: directory
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+    mode: "0750"
+
+- name: Supabase Source Repository Clone
+  ansible.builtin.command:
+    argv:
+      - git
+      - clone
+      - --filter=blob:none
+      - --depth=1
+      - --sparse
+      - "{{ supabase_source_repo }}"
+      - "{{ supabase_source_dir }}"
+    creates: "{{ supabase_source_dir }}/.git"
+
+- name: Supabase Docker Directory Sparse Checkout
+  ansible.builtin.command:
+    argv:
+      - git
+      - -C
+      - "{{ supabase_source_dir }}"
+      - sparse-checkout
+      - set
+      - docker
+  changed_when: false
+
+- name: Supabase Latest Source Fetch
+  ansible.builtin.command:
+    argv:
+      - git
+      - -C
+      - "{{ supabase_source_dir }}"
+      - fetch
+      - --quiet
+      - --depth
+      - "1"
+      - origin
+  changed_when: false
+
+- name: Supabase Default Branch Resolution
+  ansible.builtin.command:
+    argv:
+      - git
+      - -C
+      - "{{ supabase_source_dir }}"
+      - remote
+      - set-head
+      - origin
+      - --auto
+  changed_when: false
+
+- name: Supabase Current Revision Check
+  ansible.builtin.command:
+    argv:
+      - git
+      - -C
+      - "{{ supabase_source_dir }}"
+      - rev-parse
+      - HEAD
+  register: supabase_current_revision
+  changed_when: false
+
+- name: Supabase Target Revision Check
+  ansible.builtin.command:
+    argv:
+      - git
+      - -C
+      - "{{ supabase_source_dir }}"
+      - rev-parse
+      - refs/remotes/origin/HEAD
+  register: supabase_target_revision
+  changed_when: false
+
+- name: Supabase Environment Template Check
+  ansible.builtin.stat:
+    path: "{{ supabase_source_dir }}/docker/.env.example"
+  register: supabase_env_example
+
+- name: Supabase Source Revision Checkout
+  ansible.builtin.command:
+    argv:
+      - git
+      - -C
+      - "{{ supabase_source_dir }}"
+      - checkout
+      - --quiet
+      - --detach
+      - refs/remotes/origin/HEAD
+  when: >-
+    supabase_current_revision.stdout != supabase_target_revision.stdout
+    or not supabase_env_example.stat.exists
+
+- name: Supabase Environment File Check
+  ansible.builtin.stat:
+    path: "{{ supabase_source_dir }}/docker/.env"
+  register: supabase_env_file
+
+- name: Supabase Environment File Creation
+  ansible.builtin.copy:
+    src: "{{ supabase_source_dir }}/docker/.env.example"
+    dest: "{{ supabase_source_dir }}/docker/.env"
+    remote_src: true
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+    mode: "0600"
+  when: not supabase_env_file.stat.exists
+
+- name: Supabase Initial Secrets Generation
+  ansible.builtin.command:
+    argv:
+      - sh
+      - utils/generate-keys.sh
+      - --update-env
+    chdir: "{{ supabase_source_dir }}/docker"
+  when: not supabase_env_file.stat.exists
+  no_log: true
+
+- name: Supabase Initial Secrets Backup Removal
+  ansible.builtin.file:
+    path: "{{ supabase_source_dir }}/docker/.env.old"
+    state: absent
+  when: not supabase_env_file.stat.exists
+
+- name: Supabase Dashboard Username Configuration
+  ansible.builtin.lineinfile:
+    path: "{{ supabase_source_dir }}/docker/.env"
+    regexp: "^DASHBOARD_USERNAME="
+    line: "DASHBOARD_USERNAME={{ supabase_dashboard_username }}"
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+    mode: "0600"
+
+- name: Supabase Dashboard Password Configuration
+  ansible.builtin.lineinfile:
+    path: "{{ supabase_source_dir }}/docker/.env"
+    regexp: "^DASHBOARD_PASSWORD="
+    line: "DASHBOARD_PASSWORD={{ supabase_dashboard_password }}"
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+    mode: "0600"
+  no_log: true
+
+- name: Supabase Public URL Configuration
+  ansible.builtin.lineinfile:
+    path: "{{ supabase_source_dir }}/docker/.env"
+    regexp: "^SUPABASE_PUBLIC_URL="
+    line: "SUPABASE_PUBLIC_URL={{ supabase_public_url }}"
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+    mode: "0600"
+
+- name: Supabase API External URL Configuration
+  ansible.builtin.lineinfile:
+    path: "{{ supabase_source_dir }}/docker/.env"
+    regexp: "^API_EXTERNAL_URL="
+    line: "API_EXTERNAL_URL={{ supabase_public_url }}/auth/v1"
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+    mode: "0600"
+
+- name: Supabase Site URL Configuration
+  ansible.builtin.lineinfile:
+    path: "{{ supabase_source_dir }}/docker/.env"
+    regexp: "^SITE_URL="
+    line: "SITE_URL={{ supabase_site_url }}"
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+    mode: "0600"
+
+- name: Supabase Deployment
+  community.docker.docker_compose_v2:
+    project_src: "{{ supabase_source_dir }}/docker"
+    pull: "{{ docker_image_pull_action }}"
+    state: present
+    remove_orphans: true
