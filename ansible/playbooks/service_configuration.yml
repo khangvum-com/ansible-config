@@ -28,7 +28,7 @@
   tasks:
     - include_role:
         name: docker_configuration
-      when: "'containers' in group_names"
+      when: "'linux' in group_names"
     - include_role:
         name: node_exporter_deployment
       when: "'linux' in group_names"
@@ -39,6 +39,10 @@
     - include_role:
         name: jellyfin_windows_deployment
       when: inventory_hostname == "KVM-SRV01"
+    # KVM-DB02
+    - include_role:
+        name: supabase_deployment
+      when: inventory_hostname == "KVM-DB02"
     # KVM-NAS01
     - include_role:
         name: nextcloud_deployment
