@@ -1,0 +1,8 @@
+---
+supabase_parent_dir: "/home/{{ ansible_user }}/docker/supabase"
+supabase_source_dir: "{{ supabase_parent_dir }}/source"
+supabase_source_repo: "https://github.com/supabase/supabase.git"
+supabase_public_url: "https://supabase.{{ domain_name }}"
+supabase_site_url: "{{ supabase_public_url }}"
+supabase_dashboard_username: "{{ ansible_user }}"
+supabase_dashboard_password: "{{ ansible_password }}"
