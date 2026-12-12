@@ -25,43 +25,46 @@ tailscale_devices:
 npm_parent_dir: "/home/{{ ansible_user }}/docker/npm"
 
 docker_services:
-  - name: authentik
-    forward_host: "{{ hostvars['KVM-IAM01'].ansible_host }}"
-    forward_port: 9000
-  - name: nextcloud
-    forward_host: "{{ hostvars['KVM-NAS01'].ansible_host }}"
-    forward_port: 8080
-  - name: grafana
-    forward_host: "{{ hostvars['KVM-MONITOR01'].ansible_host }}"
-    forward_port: 3000
-  - name: prometheus
-    forward_host: "{{ hostvars['KVM-MONITOR01'].ansible_host }}"
-    forward_port: 9090
-  - name: npm
-    forward_host: "{{ hostvars['KVM-VPN01'].ansible_host }}"
-    forward_port: 81
   - name: adguardhome
     forward_host: "{{ hostvars['KVM-MGMT01'].ansible_host }}"
     forward_port: 3001
-  - name: portainer
-    forward_scheme: https
-    forward_host: "{{ hostvars['KVM-MGMT01'].ansible_host }}"
-    forward_port: 9443
-  - name: homepage
-    forward_host: "{{ hostvars['KVM-MGMT01'].ansible_host }}"
+  - name: authentik
+    forward_host: "{{ hostvars['KVM-IAM01'].ansible_host }}"
+    forward_port: 9000
+  - name: grafana
+    forward_host: "{{ hostvars['KVM-MONITOR01'].ansible_host }}"
     forward_port: 3000
   - name: homeassistant
     forward_host: "{{ hostvars['KVM-MGMT01'].ansible_host }}"
     forward_port: 8123
-  - name: motion
-    forward_host: "{{ hostvars['KVM-SECURITY01'].ansible_host }}"
-    forward_port: 8765
+  - name: homepage
+    forward_host: "{{ hostvars['KVM-MGMT01'].ansible_host }}"
+    forward_port: 3000
   - name: immich
     forward_host: "{{ hostvars['KVM-MEDIA01'].ansible_host }}"
     forward_port: 2283
-  - name: jellyfin
-    forward_host: "{{ hostvars['KVM-SRV01'].ansible_host }}"
-    forward_port: 8096
   - name: itinder
     forward_host: "{{ hostvars['KVM-WEB01'].ansible_host }}"
     forward_port: 80
+  - name: jellyfin
+    forward_host: "{{ hostvars['KVM-SRV01'].ansible_host }}"
+    forward_port: 8096
+  - name: motion
+    forward_host: "{{ hostvars['KVM-SECURITY01'].ansible_host }}"
+    forward_port: 8765
+  - name: nextcloud
+    forward_host: "{{ hostvars['KVM-NAS01'].ansible_host }}"
+    forward_port: 8080
+  - name: npm
+    forward_host: "{{ hostvars['KVM-VPN01'].ansible_host }}"
+    forward_port: 81
+  - name: portainer
+    forward_scheme: https
+    forward_host: "{{ hostvars['KVM-MGMT01'].ansible_host }}"
+    forward_port: 9443
+  - name: prometheus
+    forward_host: "{{ hostvars['KVM-MONITOR01'].ansible_host }}"
+    forward_port: 9090
+  - name: supabase
+    forward_host: "{{ hostvars['KVM-DB02'].ansible_host }}"
+    forward_port: 8000
