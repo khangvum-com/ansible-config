@@ -19,6 +19,8 @@ portainer_environments:
     id: 8
   - name: KVM-IAM01
     id: 10
+  - name: KVM-DB02
+    id: 12
 
 # Homepage
 homepage_parent_dir: "/home/{{ ansible_user }}/docker/homepage"
