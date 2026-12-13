@@ -1,0 +1,2 @@
+---
+jellyfin_parent_dir: "/home/{{ ansible_user }}/docker/jellyfin"

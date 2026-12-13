@@ -1,0 +1,2 @@
+---
+immich_parent_dir: "/home/{{ ansible_user }}/docker/immich"
