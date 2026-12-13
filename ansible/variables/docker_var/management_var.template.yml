@@ -1,27 +1,12 @@
 ---
 # Portainer
-portainer_parent_dir: "/home/{{ ansible_user }}/docker/portainer"
-
 portainer_access_token: {{ PORTAINER_ACCESS_TOKEN }}
 
-# Homepage
-homepage_parent_dir: "/home/{{ ansible_user }}/docker/homepage"
-homepage_config_files:
-  - bookmarks.yaml
-  - services.yaml
-  - settings.yaml
-  - widgets.yaml
-
 # Home Assistant
-home_assistant_parent_dir: "/home/{{ ansible_user }}/docker/home_assistant"
 home_assistant_long_lived_access_token: {{ HOME_ASSISTANT_LONG_LIVED_ACCESS_TOKEN }}
 
 # Cloudflared
-cloudflared_parent_dir: "/home/{{ ansible_user }}/docker/cloudflared"
 cloudflare_tunnel_token: {{ CLOUDFLARE_TUNNEL_TOKEN }}
 cloudflare_account_id: {{ CLOUDFLARE_ACCOUNT_ID }}
 cloudflare_tunnel_id: {{ CLOUDFLARE_TUNNEL_ID }}
 cloudflare_api_token: {{ CLOUDFLARE_API_TOKEN }}
-
-# AdGuard Home
-adguardhome_parent_dir: "/home/{{ ansible_user }}/docker/adguardhome"
