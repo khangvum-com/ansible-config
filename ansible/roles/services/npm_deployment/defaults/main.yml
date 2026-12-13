@@ -1,0 +1,2 @@
+---
+npm_parent_dir: "/home/{{ ansible_user }}/docker/npm"

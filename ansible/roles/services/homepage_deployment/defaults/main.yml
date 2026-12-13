@@ -1,0 +1,7 @@
+---
+homepage_parent_dir: "/home/{{ ansible_user }}/docker/homepage"
+homepage_config_files:
+  - bookmarks.yaml
+  - services.yaml
+  - settings.yaml
+  - widgets.yaml

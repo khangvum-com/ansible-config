@@ -1,0 +1,4 @@
+---
+authentik_parent_dir: "/home/{{ ansible_user }}/docker/authentik"
+authentik_version: "2026.8.2"
+authentik_postgres_db: "authentik"

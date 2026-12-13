@@ -1,0 +1,2 @@
+---
+adguardhome_parent_dir: "/home/{{ ansible_user }}/docker/adguardhome"
