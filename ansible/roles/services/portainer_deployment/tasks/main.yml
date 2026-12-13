@@ -10,7 +10,7 @@
     state: directory
     owner: "{{ ansible_user }}"
     group: "{{ ansible_user }}"
-    mode: '0755'
+    mode: "0755"
 
 - name: Docker Compose File Creation
   ansible.builtin.template:
@@ -18,7 +18,7 @@
     dest: "{{ portainer_parent_dir }}/docker-compose.yml"
     owner: "{{ ansible_user }}"
     group: "{{ ansible_user }}"
-    mode: '0644'
+    mode: "0644"
   register: docker_compose_file
 
 - name: Portainer Image Name Definition Based on the Host
@@ -31,3 +31,70 @@
     pull: "{{ docker_image_pull_action }}"
     state: present
     remove_orphans: true
+
+- name: Portainer Environment List Retrieval
+  ansible.builtin.uri:
+    url: https://127.0.0.1:9443/api/endpoints
+    method: GET
+    headers:
+      X-API-Key: "{{ portainer_access_token }}"
+    validate_certs: false
+    return_content: true
+    status_code: 200
+  register: portainer_api_environments
+  until: portainer_api_environments.status | default(0) == 200
+  retries: 12
+  delay: 5
+  no_log: true
+  when: inventory_hostname == "KVM-MGMT01"
+
+- name: Portainer Missing Agent Environments Creation
+  ansible.builtin.uri:
+    url: https://127.0.0.1:9443/api/endpoints
+    method: POST
+    headers:
+      X-API-Key: "{{ portainer_access_token }}"
+    body_format: form-multipart
+    body:
+      Name: "{{ item }}"
+      EndpointCreationType: "2"
+      URL: "tcp://{{ hostvars[item].ansible_host }}:9001"
+      TLS: "true"
+      TLSSkipVerify: "true"
+      TLSSkipClientVerify: "true"
+    validate_certs: false
+    status_code: 200
+  loop: "{{ groups['linux'] | difference(['KVM-MGMT01']) | sort }}"
+  when:
+    - inventory_hostname == "KVM-MGMT01"
+    - item not in (portainer_api_environments.json | map(attribute="Name") | list)
+  no_log: true
+
+- name: Portainer Environment List Refresh
+  ansible.builtin.uri:
+    url: https://127.0.0.1:9443/api/endpoints
+    method: GET
+    headers:
+      X-API-Key: "{{ portainer_access_token }}"
+    validate_certs: false
+    return_content: true
+    status_code: 200
+  register: portainer_api_environments
+  no_log: true
+  when: inventory_hostname == "KVM-MGMT01"
+
+- name: Homepage Portainer Environment List Initialization
+  ansible.builtin.set_fact:
+    portainer_environments: []
+  changed_when: false
+  when: inventory_hostname == "KVM-MGMT01"
+
+- name: Homepage Portainer Environment List Population
+  ansible.builtin.set_fact:
+    portainer_environments: "{{ portainer_environments + [{'name': item.Name, 'id': item.Id}] }}"
+  loop: "{{ portainer_api_environments.json }}"
+  changed_when: false
+  when: inventory_hostname == "KVM-MGMT01"
+- debug:
+    msg: "{{ portainer_environments }}"
+  when: inventory_hostname == "KVM-MGMT01"
