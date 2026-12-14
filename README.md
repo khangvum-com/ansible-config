@@ -199,11 +199,11 @@ flowchart LR
 >
 > - The steps above apply strictly to **_Windows_**/**_Windows Server_** targets.
 > - **_Linux_** and **_ESXi_** distributions typically include **_pre-installed SSH_** services.
-
+>
 > [!TIP]
 > If the automated **_[khangvum-com/answer-files](https://github.com/khangvum-com/answer-files)_** are utilized for OS deployment, **_SSH_** is **_already provisioned_** and **_configured_** during the initial installation.
 
-1. **_SSH connection_** verified **_once_** from the controller to each host:
+4. **_SSH connection_** verified **_once_** from the controller to each host:
 
    ```bash
    ssh administrator@"<IP_ADDRESS>"
@@ -250,19 +250,19 @@ flowchart LR
   |   [`linux_var.yml`](ansible/variables/os_var/linux_var.template.yml)   | Defines **_Linux-specific variables_**   |
   | [`windows_var.yml`](ansible/variables/os_var/windows_var.template.yml) | Defines **_Windows-specific variables_** |
 
-1. **Start the Ansible environment:**
+2. **Start the Ansible environment:**
 
    ```bash
    docker compose up -d
    ```
 
-2. **Access the running Ansible container:**
+3. **Access the running Ansible container:**
 
    ```bash
    docker exec -it ansible_service /bin/bash
    ```
 
-3. **Execute the playbook to apply the settings:**
+4. **Execute the playbook to apply the settings:**
 
    ```bash
    ansible-playbook site.yml -i inventory.yml
