@@ -199,7 +199,7 @@ flowchart LR
 >
 > - The steps above apply strictly to **_Windows_**/**_Windows Server_** targets.
 > - **_Linux_** and **_ESXi_** distributions typically include **_pre-installed SSH_** services.
->
+
 > [!TIP]
 > If the automated **_[khangvum-com/answer-files](https://github.com/khangvum-com/answer-files)_** are utilized for OS deployment, **_SSH_** is **_already provisioned_** and **_configured_** during the initial installation.
 
