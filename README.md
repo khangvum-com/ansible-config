@@ -170,45 +170,46 @@ flowchart LR
 |        [`portainer_deployment`](ansible/roles/services/portainer_deployment/tasks/main.yml)        | Configure **_Portainer_** as a **_container management platform_** for **_Docker environments_**                                          |
 |       [`prometheus_deployment`](ansible/roles/services/prometheus_deployment/tasks/main.yml)       | Configure **_Prometheus_** as a **_time-series database_** for **_metrics collection_**                                                   |
 |    [`snmp_exporter_deployment`](ansible/roles/services/snmp_exporter_deployment/tasks/main.yml)    | Configure **_SNMP Exporter_** as a **_metrics collector_** from **_network devices_** and **_ESXi host_** via **_SNMP_**                  |
+|         [`supabase_deployment`](ansible/roles/services/supabase_deployment/tasks/main.yml)         | Configure **_Supabase_** as a **_self-hosted backend-as-a-service platform_**                                                             |
 |        [`tailscale_deployment`](ansible/roles/services/tailscale_deployment/tasks/main.yml)        | Configure **_Tailscale_** as a **_mesh VPN service_** for **_secure remote access_**                                                      |
 | [`windows_exporter_deployment`](ansible/roles/services/windows_exporter_deployment/tasks/main.yml) | Configure **_Windows Exporter_** as a **_metrics collector_** for **_Prometheus monitoring_** on **_Windows hosts_**                      |
 
 ## Prerequisites
 
-1.  **_[OpenSSH Server](https://github.com/PowerShell/Win32-OpenSSH/releases/latest)_** installed on the **_targeted hosts_**. Alternatively, this can be installed via **_PowerShell_**:
+1. **_[OpenSSH Server](https://github.com/PowerShell/Win32-OpenSSH/releases/latest)_** installed on the **_targeted hosts_**. Alternatively, this can be installed via **_PowerShell_**:
 
-    ```powershell
-    Add-WindowsCapability -Online -Name OpenSSH.Server~~~~0.0.1.0
-    ```
+   ```powershell
+   Add-WindowsCapability -Online -Name OpenSSH.Server~~~~0.0.1.0
+   ```
 
-2.  **_SSH Service_** enabled on the targeted hosts:
+2. **_SSH Service_** enabled on the targeted hosts:
 
-    ```powershell
-    Start-Service sshd
-    Set-Service -Name sshd -StartupType 'Automatic'
-    ```
+   ```powershell
+   Start-Service sshd
+   Set-Service -Name sshd -StartupType 'Automatic'
+   ```
 
-3.  **_SSH_** allowed through the **_firewall_**:
+3. **_SSH_** allowed through the **_firewall_**:
 
-    ```powershell
-    New-NetFirewallRule -Name 'OpenSSH-Server-In-TCP' -DisplayName 'OpenSSH Server (sshd)' -Enabled True -Direction Inbound -Protocol TCP -Action Allow -LocalPort 22 -Profile Any
-    ```
+   ```powershell
+   New-NetFirewallRule -Name 'OpenSSH-Server-In-TCP' -DisplayName 'OpenSSH Server (sshd)' -Enabled True -Direction Inbound -Protocol TCP -Action Allow -LocalPort 22 -Profile Any
+   ```
 
 > [!NOTE]
 >
 > - The steps above apply strictly to **_Windows_**/**_Windows Server_** targets.
 > - **_Linux_** and **_ESXi_** distributions typically include **_pre-installed SSH_** services.
-
+>
 > [!TIP]
 > If the automated **_[khangvum-com/answer-files](https://github.com/khangvum-com/answer-files)_** are utilized for OS deployment, **_SSH_** is **_already provisioned_** and **_configured_** during the initial installation.
 
-4.  **_SSH connection_** verified **_once_** from the controller to each host:
+4. **_SSH connection_** verified **_once_** from the controller to each host:
 
-    ```bash
-    ssh administrator@"<IP_ADDRESS>"
-    ```
+   ```bash
+   ssh administrator@"<IP_ADDRESS>"
+   ```
 
-    **_Accept the host key_** on first connection by typing `yes` when prompted.
+   **_Accept the host key_** on first connection by typing `yes` when prompted.
 
 ## Configuration Setup
 
@@ -249,23 +250,23 @@ flowchart LR
   |   [`linux_var.yml`](ansible/variables/os_var/linux_var.template.yml)   | Defines **_Linux-specific variables_**   |
   | [`windows_var.yml`](ansible/variables/os_var/windows_var.template.yml) | Defines **_Windows-specific variables_** |
 
-2.  **Start the Ansible environment:**
+2. **Start the Ansible environment:**
 
-    ```bash
-    docker compose up -d
-    ```
+   ```bash
+   docker compose up -d
+   ```
 
-3.  **Access the running Ansible container:**
+3. **Access the running Ansible container:**
 
-    ```bash
-    docker exec -it ansible_service /bin/bash
-    ```
+   ```bash
+   docker exec -it ansible_service /bin/bash
+   ```
 
-4.  **Execute the playbook to apply the settings:**
+4. **Execute the playbook to apply the settings:**
 
-    ```bash
-    ansible-playbook site.yml -i inventory.yml
-    ```
+   ```bash
+   ansible-playbook site.yml -i inventory.yml
+   ```
 
 > [!TIP]
 > Use `-t` option to selectively run specific plays:
