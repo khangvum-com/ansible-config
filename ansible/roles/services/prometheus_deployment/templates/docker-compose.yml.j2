@@ -11,5 +11,7 @@ services:
       - 9090:9090
     command:
       - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.retention.time=14d'
+      - '--storage.tsdb.retention.size=50GB'
 volumes:
   prom_data: {}
