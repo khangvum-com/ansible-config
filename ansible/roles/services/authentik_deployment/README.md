@@ -65,3 +65,9 @@ An **_Ansible role_** facilitates the **_identity provider deployment_** process
 
 - Within the **_LDAP Source_** details page, click **_Sync LDAP source_**.
 - Navigate to **Directory** > **Users** to confirm that **_domain users_** are **_imported_**.
+
+## 4. Authentik Administrator MFA
+
+The deployment role manages an Authentik blueprint that adds an MFA validation stage to the default authentication flow for members of the `authentik Admins` group. It allows TOTP or WebAuthn and prompts members to enroll if they have not configured either method.
+
+The role adds the `akadmin` and `Administrator` users to this group while preserving existing members. The built-in `authentik Admins` group grants Authentik administrator privileges, so membership must be limited to trusted administrator accounts.
