@@ -68,6 +68,7 @@
       <?php
       $CONFIG = array (
         'maintenance_window_start' => 2,
+        'default_phone_region' => 'CA',
         'allow_local_remote_servers' => [
           'authentik.{{ domain_name }}',
           '{{ hostvars["KVM-VPN01"].ansible_host }}',
