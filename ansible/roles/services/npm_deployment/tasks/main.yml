@@ -144,6 +144,8 @@
           access_list_id: 0
           certificate_id: "{{ resolved_cert_id }}"
           ssl_forced: "{{ has_cert }}"
+          hsts_enabled: "{{ has_cert }}"
+          hsts_subdomains: false
         status_code: [200, 201]
       loop: "{{ docker_services }}"
       register: npm_proxy_result
