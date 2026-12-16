@@ -17,6 +17,7 @@
     - "{{ authentik_parent_dir }}/redis_data"
     - "{{ authentik_parent_dir }}/data"
     - "{{ authentik_parent_dir }}/templates"
+    - "{{ authentik_parent_dir }}/blueprints"
 
 - name: Docker Compose File Creation
   ansible.builtin.template:
@@ -27,9 +28,130 @@
     mode: '0644'
   register: docker_compose_file
 
+- name: Authentik Admin MFA Blueprint Creation
+  ansible.builtin.template:
+    src: admin-mfa.yaml.j2
+    dest: "{{ authentik_parent_dir }}/blueprints/admin-mfa.yaml"
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+    mode: '0644'
+
 - name: Authentik Deployment
   community.docker.docker_compose_v2:
     project_src: "{{ authentik_parent_dir }}"
     pull: "{{ docker_image_pull_action }}"
     state: present
     remove_orphans: true
+
+- name: Authentik Admin Group Retrieval
+  ansible.builtin.uri:
+    url: "http://127.0.0.1:9000/api/v3/core/groups/?search=authentik%20Admins&include_users=true"
+    method: GET
+    headers:
+      Authorization: "Bearer {{ authentik_api_key }}"
+    status_code: 200
+  register: authentik_admin_group_search
+  no_log: true
+  retries: 12
+  delay: 5
+  until: authentik_admin_group_search.status == 200
+
+- name: Authentik Administrator Account Retrieval
+  ansible.builtin.uri:
+    url: "http://127.0.0.1:9000/api/v3/core/users/?search=Administrator"
+    method: GET
+    headers:
+      Authorization: "Bearer {{ authentik_api_key }}"
+    status_code: 200
+  register: authentik_administrator_search
+  no_log: true
+  retries: 12
+  delay: 5
+  until: authentik_administrator_search.status == 200
+
+- name: Authentik akadmin Account Retrieval
+  ansible.builtin.uri:
+    url: "http://127.0.0.1:9000/api/v3/core/users/?search=akadmin"
+    method: GET
+    headers:
+      Authorization: "Bearer {{ authentik_api_key }}"
+    status_code: 200
+  register: authentik_akadmin_search
+  no_log: true
+  retries: 12
+  delay: 5
+  until: authentik_akadmin_search.status == 200
+
+- name: Authentik Admin Membership Validation
+  ansible.builtin.assert:
+    that:
+      - authentik_admin_groups | length == 1
+      - authentik_administrator_users | length == 1
+      - authentik_akadmin_users | length == 1
+    fail_msg: >-
+      Expected exactly one "authentik Admins" group and users named "Administrator"
+      and "akadmin". Check Authentik and the API token before retrying.
+  vars:
+    authentik_admin_groups: >-
+      {{ authentik_admin_group_search.json.results
+         | selectattr('name', 'equalto', 'authentik Admins') | list }}
+    authentik_administrator_users: >-
+      {{ authentik_administrator_search.json.results
+         | selectattr('username', 'equalto', 'Administrator') | list }}
+    authentik_akadmin_users: >-
+      {{ authentik_akadmin_search.json.results
+         | selectattr('username', 'equalto', 'akadmin') | list }}
+
+- name: Authentik Admin Group Membership Update
+  ansible.builtin.uri:
+    url: "http://127.0.0.1:9000/api/v3/core/groups/{{ authentik_admin_group.pk }}/"
+    method: PATCH
+    headers:
+      Authorization: "Bearer {{ authentik_api_key }}"
+    body_format: json
+    body:
+      users: "{{ authentik_admin_group.users | union([authentik_administrator.pk, authentik_akadmin.pk]) }}"
+    status_code: 200
+  vars:
+    authentik_admin_group: >-
+      {{ authentik_admin_group_search.json.results
+         | selectattr('name', 'equalto', 'authentik Admins') | first }}
+    authentik_administrator: >-
+      {{ authentik_administrator_search.json.results
+         | selectattr('username', 'equalto', 'Administrator') | first }}
+    authentik_akadmin: >-
+      {{ authentik_akadmin_search.json.results
+         | selectattr('username', 'equalto', 'akadmin') | first }}
+  no_log: true
+  when:
+    - >-
+      authentik_administrator.pk not in authentik_admin_group.users or
+      authentik_akadmin.pk not in authentik_admin_group.users
+
+- name: Authentik Admin Group Membership Retrieval
+  ansible.builtin.uri:
+    url: "http://127.0.0.1:9000/api/v3/core/groups/{{ authentik_admin_group.pk }}/?include_users=true"
+    method: GET
+    headers:
+      Authorization: "Bearer {{ authentik_api_key }}"
+    status_code: 200
+  vars:
+    authentik_admin_group: >-
+      {{ authentik_admin_group_search.json.results
+         | selectattr('name', 'equalto', 'authentik Admins') | first }}
+  register: authentik_admin_group_current
+  no_log: true
+
+- name: Authentik Admin Group Membership Verification
+  ansible.builtin.assert:
+    that:
+      - authentik_administrator.pk in authentik_admin_group_current.json.users
+      - authentik_akadmin.pk in authentik_admin_group_current.json.users
+    fail_msg: "Authentik did not confirm both admin accounts in the MFA-required group."
+  vars:
+    authentik_administrator: >-
+      {{ authentik_administrator_search.json.results
+         | selectattr('username', 'equalto', 'Administrator') | first }}
+    authentik_akadmin: >-
+      {{ authentik_akadmin_search.json.results
+         | selectattr('username', 'equalto', 'akadmin') | first }}
