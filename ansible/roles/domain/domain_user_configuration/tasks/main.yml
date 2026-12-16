@@ -2,7 +2,8 @@
 - name: Windows Variables Load
   ansible.builtin.include_vars:
     file: ../../../variables/os_var/windows_var.yml
-    
+
+# Domain administrator accounts
 - name: Domain Administrator Account Configuration
   microsoft.ad.user:
     name: "{{ item.name }}"
@@ -12,7 +13,7 @@
     email: "{{ item.email | default(omit) }}"
     path: "{{ item.path | default('OU=Administrators,OU=Accounts,DC=khangvum,DC=com') }}"
     password: "{{ item.password }}"
-    update_password: when_changed
+    update_password: on_create
     password_never_expires: "{{ item.password_never_expires }}"
     state: "{{ item.state }}"
     enabled: "{{ item.enabled }}"
@@ -22,16 +23,52 @@
     description: "{{ item.description | default(omit) }}"
   loop: "{{ domain_admin_account_list }}"
 
+# Domain user accounts
+- name: Domain User Name Validation
+  ansible.builtin.assert:
+    that:
+      - item.firstname | default('') | trim | length > 0
+      - item.surname | default('') | trim | length > 0
+      - >-
+        ((item.firstname | default('') | trim)[0] ~ (item.surname | default('') | trim))
+        | lower | regex_replace('[^a-z0-9]', '') | length > 0
+    fail_msg: "Domain users must have first and last names containing ASCII letters or digits."
+  loop: "{{ domain_user_account_list }}"
+  loop_control:
+    label: "{{ item.name }}"
+
+- name: Domain User Name Generation
+  ansible.builtin.set_fact:
+    domain_user_account_list_with_usernames_json: >-
+      {% set generated = namespace(users=[], usernames=[]) %}
+      {% for user in domain_user_account_list %}
+      {% set base = ((user.firstname | trim)[0] ~ (user.surname | trim)) | lower | regex_replace('[^a-z0-9]', '') %}
+      {% set candidate = namespace(value=base[:20]) %}
+      {% for suffix in range(2, (domain_user_account_list | length) + 2) %}
+      {% if candidate.value in generated.usernames %}
+      {% set suffix_text = suffix | string %}
+      {% set candidate.value = base[:20 - (suffix_text | length)] ~ suffix_text %}
+      {% endif %}
+      {% endfor %}
+      {% set _ = generated.usernames.append(candidate.value) %}
+      {% set _ = generated.users.append(user | combine({'sam_account_name': candidate.value})) %}
+      {% endfor %}
+      {{ generated.users | to_json }}
+
+- name: Generated Domain User Account List Parsing
+  ansible.builtin.set_fact:
+    domain_user_account_list_with_usernames: "{{ domain_user_account_list_with_usernames_json | from_json }}"
+
 - name: Domain User Account Configuration
   microsoft.ad.user:
     name: "{{ item.name }}"
-    identity: "{{ item.upn }}"
+    identity: "{{ item.upn | default(item.sam_account_name ~ '@' ~ domain_name) }}"
     firstname: "{{ item.firstname | default(omit) }}"
     surname: "{{ item.surname | default(omit) }}"
     display_name: "{{ item.display_name | default(omit) }}"
     sam_account_name: "{{ item.sam_account_name }}"
-    upn: "{{ item.upn }}"
-    email: "{{ item.email }}"
+    upn: "{{ item.upn | default(item.sam_account_name ~ '@' ~ domain_name) }}"
+    email: "{{ item.email | default(item.sam_account_name ~ '@' ~ domain_name) }}"
     path: "{{ item.path }}"
     state: "{{ item.state }}"
     enabled: "{{ item.enabled }}"
@@ -51,4 +88,4 @@
     country: "{{ item.country | default(omit) }}"
     # Custom attributes
     attributes: "{{ item.attributes | default(omit) }}"
-  loop: "{{ domain_user_account_list }}"
+  loop: "{{ domain_user_account_list_with_usernames }}"

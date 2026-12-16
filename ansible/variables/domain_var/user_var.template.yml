@@ -27,9 +27,7 @@ domain_user_account_list:
     firstname: Khang
     surname: Vu
     display_name: Khang Vu
-    sam_account_name: kvu
-    upn: kvu@khangvum.com
-    email: kvu@khangvum.com
+    # Username is generated as first initial + surname; numeric suffixes resolve duplicates
     path: "CN=Users,DC=khangvum,DC=com"
     password: {{ PASSWORD }}
     password_never_expires: true
