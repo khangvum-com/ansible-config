@@ -36,7 +36,7 @@ on:
         description: 'Container Deployment'
         default: false
   schedule:
-    # Runs daily at 02:00 UTC
+    # Runs every Sunday at 02:00 UTC
     # - 10:00 PM EDT
     # - 7:00 PM PDT
     # - 4:00 AM Hungary
