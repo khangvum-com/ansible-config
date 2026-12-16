@@ -62,11 +62,12 @@
     mode: '0644'
   register: docker_compose_file
 
-- name: Nextcloud Local Servers Configuration File Creation
+- name: Nextcloud Server Configuration File Creation
   ansible.builtin.copy:
     content: |
       <?php
       $CONFIG = array (
+        'maintenance_window_start' => 2,
         'allow_local_remote_servers' => [
           'authentik.{{ domain_name }}',
           '{{ hostvars["KVM-VPN01"].ansible_host }}',
