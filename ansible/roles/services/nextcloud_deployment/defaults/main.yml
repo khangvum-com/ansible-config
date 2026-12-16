@@ -18,6 +18,6 @@ nextcloud_directories:
     group: "{{ www_data_gid }}"
     mode: '0770'
 nextcloud_postgres_db: "nextcloud"
-nextcloud_version: "34.0.4"
+nextcloud_version: "34.0.7"
 www_data_uid: 33
 www_data_gid: 33
