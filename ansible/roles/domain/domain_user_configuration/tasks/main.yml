@@ -22,60 +22,92 @@
         - "{{ item.group }}"
     description: "{{ item.description | default(omit) }}"
   loop: "{{ domain_admin_account_list }}"
+  no_log: true
 
 # Domain user accounts
-- name: Domain User Name Validation
+- name: Domain User Account List Validation
   ansible.builtin.assert:
     that:
-      - item.firstname | default('') | trim | length > 0
-      - item.surname | default('') | trim | length > 0
-      - >-
-        ((item.firstname | default('') | trim)[0] ~ (item.surname | default('') | trim))
-        | lower | regex_replace('[^a-z0-9]', '') | length > 0
-    fail_msg: "Domain users must have first and last names containing ASCII letters or digits."
+      - domain_user_account_list is defined
+      - domain_user_account_list is sequence
+      - domain_user_account_list is not string
+      - domain_name is defined
+      - domain_name | default('') | trim | length > 0
+    fail_msg: "Provide domain_user_account_list as a list and domain_name as a DNS suffix."
+
+- name: Domain User Entry Validation
+  ansible.builtin.assert:
+    that:
+      - item is mapping
+      - item.firstname | default('') | string | trim | length > 0
+      - item.surname | default('') | string | trim | length > 0
+      - item.path | default('') | string | trim | length > 0
+      - item.state | default('present') in ['present', 'absent']
+    fail_msg: >-
+      Each domain user requires first name, surname, and AD path;
+      state must be 'present' or 'absent'.
   loop: "{{ domain_user_account_list }}"
   loop_control:
-    label: "{{ item.name }}"
+    label: >-
+      {{ item.name | default((item.firstname | default('Unknown')) ~ ' ' ~
+      (item.surname | default(''))) }}
 
-- name: Domain User Name Generation
-  ansible.builtin.set_fact:
-    domain_user_account_list_with_usernames_json: >-
-      {% set generated = namespace(users=[], usernames=[]) %}
-      {% for user in domain_user_account_list %}
-      {% set base = ((user.firstname | trim)[0] ~ (user.surname | trim)) | lower | regex_replace('[^a-z0-9]', '') %}
-      {% set candidate = namespace(value=base[:20]) %}
-      {% for suffix in range(2, (domain_user_account_list | length) + 2) %}
-      {% if candidate.value in generated.usernames %}
-      {% set suffix_text = suffix | string %}
-      {% set candidate.value = base[:20 - (suffix_text | length)] ~ suffix_text %}
-      {% endif %}
-      {% endfor %}
-      {% set _ = generated.usernames.append(candidate.value) %}
-      {% set _ = generated.users.append(user | combine({'sam_account_name': candidate.value})) %}
-      {% endfor %}
-      {{ generated.users | to_json }}
+- name: Existing Domain User Account Retrieval
+  microsoft.ad.object_info:
+    ldap_filter: "(&(objectClass=user)(objectCategory=person))"
+    properties:
+      - sAMAccountName
+      - userPrincipalName
+      - givenName
+      - sn
+      - name
+      - distinguishedName
+  register: domain_user_existing_users
 
-- name: Generated Domain User Account List Parsing
+- name: Existing Domain User Container Object Retrieval
+  microsoft.ad.object_info:
+    ldap_filter: "(objectClass=*)"
+    properties:
+      - sAMAccountName
+      - userPrincipalName
+      - givenName
+      - sn
+      - name
+      - distinguishedName
+    search_base: "{{ item }}"
+    search_scope: one_level
+  loop: "{{ domain_user_account_list | map(attribute='path') | unique | list }}"
+  loop_control:
+    label: "{{ item }}"
+  register: domain_user_existing_container_objects
+
+- name: Domain User Identity Generation
   ansible.builtin.set_fact:
-    domain_user_account_list_with_usernames: "{{ domain_user_account_list_with_usernames_json | from_json }}"
+    domain_user_account_list_with_identities: >-
+      {{ domain_user_account_list
+         | generate_domain_user_accounts(
+             domain_name,
+             domain_user_existing_users.objects | default([]),
+             domain_user_existing_container_objects.results | default([])
+           ) }}
 
 - name: Domain User Account Configuration
   microsoft.ad.user:
     name: "{{ item.name }}"
-    identity: "{{ item.upn | default(item.sam_account_name ~ '@' ~ domain_name) }}"
+    identity: "{{ item.identity }}"
     firstname: "{{ item.firstname | default(omit) }}"
     surname: "{{ item.surname | default(omit) }}"
-    display_name: "{{ item.display_name | default(omit) }}"
+    display_name: "{{ item.display_name }}"
     sam_account_name: "{{ item.sam_account_name }}"
-    upn: "{{ item.upn | default(item.sam_account_name ~ '@' ~ domain_name) }}"
-    email: "{{ item.email | default(item.sam_account_name ~ '@' ~ domain_name) }}"
+    upn: "{{ item.upn }}"
+    email: "{{ item.email }}"
     path: "{{ item.path }}"
     state: "{{ item.state }}"
     enabled: "{{ item.enabled }}"
     groups:
       add:
         - "Domain Users"
-    password: "{{ item.password }}"
+    password: "{{ item.password | default(omit) }}"
     update_password: on_create
     password_never_expires: "{{ item.password_never_expires }}"
     user_cannot_change_password: false
@@ -88,4 +120,7 @@
     country: "{{ item.country | default(omit) }}"
     # Custom attributes
     attributes: "{{ item.attributes | default(omit) }}"
-  loop: "{{ domain_user_account_list_with_usernames }}"
+  loop: "{{ domain_user_account_list_with_identities }}"
+  loop_control:
+    label: "{{ item.sam_account_name }}"
+  no_log: true
