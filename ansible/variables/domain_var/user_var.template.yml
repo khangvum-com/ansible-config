@@ -22,12 +22,18 @@ domain_admin_account_list:
 
 # Domain user accounts
 # - Country code: https://www.worlddata.info/countrycodes.php
+# - For matching generated username bases:
+#   + Give each colliding user a distinct stable username_disambiguator; one entry can omit it to keep the unsuffixed username
+#   + Duplicate AD names are suffixed automatically; display_name remains unchanged
 domain_user_account_list:
   - name: Khang Vu
     firstname: Khang
     surname: Vu
     display_name: Khang Vu
-    # Username is generated as first initial + surname; numeric suffixes resolve duplicates
+    # Username is generated from first initial + surname
+    # sam_account_name: kvu
+    # upn: kvu@khangvum.com
+    # email: kvu@khangvum.com
     path: "CN=Users,DC=khangvum,DC=com"
     password: {{ PASSWORD }}
     password_never_expires: true
@@ -41,7 +47,33 @@ domain_user_account_list:
     country: {{ COUNTRY }}
     # Custom attributes
     attributes:
-      set:  
+      set:
+        title: {{ TITLE }}
+        department: {{ DEPARTMENT }}
+        company: {{ COMPANY }}
+        manager: {{ MANAGER }}
+        physicalDeliveryOfficeName: {{ PHYSICAL_DELIVERY_OFFICE_NAME }}
+        telephoneNumber: {{ TELEPHONE_NUMBER }}
+  - name: Khang Vu
+    firstname: Khang
+    surname: Vu
+    display_name: Khang Vu
+    # Keep this stable suffix attached to this person to disambiguate matching names
+    username_disambiguator: "2"
+    path: "CN=Users,DC=khangvum,DC=com"
+    password: {{ PASSWORD }}
+    password_never_expires: true
+    state: present
+    enabled: true
+    # Built-in attributes
+    street: {{ STREET }}
+    city: {{ CITY }}
+    state_province: {{ STATE_PROVINCE }}
+    postal_code: {{ POSTAL_CODE }}
+    country: {{ COUNTRY }}
+    # Custom attributes
+    attributes:
+      set:
         title: {{ TITLE }}
         department: {{ DEPARTMENT }}
         company: {{ COMPANY }}
