@@ -1,0 +1,62 @@
+---
+# Reference: https://github.com/prometheus/alertmanager#docker-images
+- name: Validate Gmail App Password Configuration
+  ansible.builtin.assert:
+    that:
+      - alertmanager_smtp_auth_password | length > 0
+    fail_msg: >-
+      Set alertmanager_smtp_auth_password in the encrypted
+      variables/docker_var/monitoring_var.yml before deploying Alertmanager.
+
+- name: Alertmanager Directory Creation
+  ansible.builtin.file:
+    path: "{{ alertmanager_parent_dir }}"
+    state: directory
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+    mode: '0755'
+
+- name: Alertmanager Configuration File Creation
+  ansible.builtin.template:
+    src: alertmanager.yml.j2
+    dest: "{{ alertmanager_parent_dir }}/alertmanager.yml"
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+    mode: '0644'
+  register: alertmanager_config_file
+
+- name: Alertmanager SMTP Password File Creation
+  ansible.builtin.copy:
+    content: "{{ alertmanager_smtp_auth_password }}"
+    dest: "{{ alertmanager_parent_dir }}/smtp-password"
+    owner: "65534"
+    group: "65534"
+    mode: '0400'
+  no_log: true
+  register: alertmanager_password_file
+
+- name: Alertmanager Docker Compose File Creation
+  ansible.builtin.template:
+    src: docker-compose.yml.j2
+    dest: "{{ alertmanager_parent_dir }}/docker-compose.yml"
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+    mode: '0600'
+  no_log: true
+  register: alertmanager_compose_file
+
+- name: Alertmanager Deployment
+  community.docker.docker_compose_v2:
+    project_src: "{{ alertmanager_parent_dir }}"
+    pull: "{{ docker_image_pull_action }}"
+    state: present
+    remove_orphans: true
+
+- name: Alertmanager Restart If Needed
+  community.docker.docker_container:
+    name: alertmanager
+    restart: true
+  when: >-
+    alertmanager_config_file.changed
+    or alertmanager_password_file.changed
+    or alertmanager_compose_file.changed

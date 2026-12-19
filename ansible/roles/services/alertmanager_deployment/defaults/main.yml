@@ -1,0 +1,6 @@
+---
+alertmanager_parent_dir: "/home/{{ ansible_user }}/docker/alertmanager"
+alertmanager_smtp_from: "{{ ansible_user }}@khangvum.com"
+alertmanager_smtp_to: manhkhang0305@gmail.com
+alertmanager_smtp_username: manhkhang0305@gmail.com
+alertmanager_smtp_auth_password: ""
