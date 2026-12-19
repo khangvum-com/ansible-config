@@ -159,6 +159,9 @@ flowchart LR
 |        [`docker_configuration`](ansible/roles/services/docker_configuration/tasks/main.yml)        | Configure **_Docker_** settings                                                                                                           |
 |        [`nextcloud_deployment`](ansible/roles/services/nextcloud_deployment/tasks/main.yml)        | Configure **_Nextcloud_** as a **_self-hosted file manager_**                                                                             |
 |          [`grafana_deployment`](ansible/roles/services/grafana_deployment/tasks/main.yml)          | Configure **_Grafana_** as a **_analytics platform_** for **_dashboards_** and **_data virtualization_**                                  |
+|     [`alertmanager_deployment`](ansible/roles/services/alertmanager_deployment/tasks/main.yml)     | Configure **_Alertmanager_** to route Prometheus alerts to email                                                                          |
+|            [`alloy_deployment`](ansible/roles/services/alloy_deployment/tasks/main.yml)            | Configure **_Grafana Alloy_** to collect Docker logs and forward them to Loki                                                             |
+|             [`loki_deployment`](ansible/roles/services/loki_deployment/tasks/main.yml)             | Configure **_Loki_** as a centralized log store                                                                                           |
 |   [`home_assistant_deployment`](ansible/roles/services/home_assistant_deployment/tasks/main.yml)   | Configure **_Home Assistant_** as a **_centralized home automation platform_** for **_smart device integration_**                         |
 |         [`homepage_deployment`](ansible/roles/services/homepage_deployment/tasks/main.yml)         | Configure **_Homepage_** as a **_centralized service dashboard_** for **_infrastructure monitoring_** and **_service discovery_**         |
 |              [`iis_deployment`](ansible/roles/services/iis_deployment/tasks/main.yml)              | Install and configure **_Internet Information Services_** (**_IIS_**)                                                                     |
@@ -172,6 +175,7 @@ flowchart LR
 |    [`snmp_exporter_deployment`](ansible/roles/services/snmp_exporter_deployment/tasks/main.yml)    | Configure **_SNMP Exporter_** as a **_metrics collector_** from **_network devices_** and **_ESXi host_** via **_SNMP_**                  |
 |         [`supabase_deployment`](ansible/roles/services/supabase_deployment/tasks/main.yml)         | Configure **_Supabase_** as a **_self-hosted backend-as-a-service platform_**                                                             |
 |        [`tailscale_deployment`](ansible/roles/services/tailscale_deployment/tasks/main.yml)        | Configure **_Tailscale_** as a **_mesh VPN service_** for **_secure remote access_**                                                      |
+|      [`uptime_kuma_deployment`](ansible/roles/services/uptime_kuma_deployment/tasks/main.yml)      | Configure **_Uptime Kuma_** for service availability checks and notifications                                                             |
 | [`windows_exporter_deployment`](ansible/roles/services/windows_exporter_deployment/tasks/main.yml) | Configure **_Windows Exporter_** as a **_metrics collector_** for **_Prometheus monitoring_** on **_Windows hosts_**                      |
 
 ## Prerequisites
@@ -218,15 +222,15 @@ flowchart LR
 - [`inventory.yml`](ansible/inventory.template.yml): Defines the **_target hosts_**.
 - **Docker variables:**
 
-  |                                       File                                       | Description                                                                                                       |
-  | :------------------------------------------------------------------------------: | :---------------------------------------------------------------------------------------------------------------- |
-  |        [`iam_var.yml`](ansible/variables/docker_var/iam_var.template.yml)        | Define **_Authentik settings_** for **_centralized identity provider_** and **_SSO gateway_**                     |
-  |      [`media_var.yml`](ansible/variables/docker_var/media_var.template.yml)      | Define **_Immich_** and **_Jellyfin settings_** for **_self-hosted media server_**                                |
-  | [`management_var.yml`](ansible/variables/docker_var/management_var.template.yml) | Define **_Portainer_**, **_Home Assistant_**, and **_Homepage settings_** for **_centralized service dashboard_** |
-  | [`monitoring_var.yml`](ansible/variables/docker_var/monitoring_var.template.yml) | Define **_Grafana_**, **_Prometheus_**, and **_Node Exporter settings_** for **_monitoring stack_**               |
-  |        [`nas_var.yml`](ansible/variables/docker_var/nas_var.template.yml)        | Define **_Nextcloud settings_** for **_self-hosted file manager_**                                                |
-  |   [`security_var.yml`](ansible/variables/docker_var/security_var.template.yml)   | Define **_Motion settings_** for **_self-hosted security camera system_**                                         |
-  |        [`vpn_var.yml`](ansible/variables/docker_var/vpn_var.template.yml)        | Define **_Tailscale_** and **_Nginx Proxy Manager settings_** for **_Mesh VPN service_**                          |
+  |                                       File                                       | Description                                                                                                                   |
+  | :------------------------------------------------------------------------------: | :---------------------------------------------------------------------------------------------------------------------------- |
+  |        [`iam_var.yml`](ansible/variables/docker_var/iam_var.template.yml)        | Define **_Authentik settings_** for **_centralized identity provider_** and **_SSO gateway_**                                 |
+  |      [`media_var.yml`](ansible/variables/docker_var/media_var.template.yml)      | Define **_Immich_** and **_Jellyfin settings_** for **_self-hosted media server_**                                            |
+  | [`management_var.yml`](ansible/variables/docker_var/management_var.template.yml) | Define **_Portainer_**, **_Home Assistant_**, and **_Homepage settings_** for **_centralized service dashboard_**             |
+  | [`monitoring_var.yml`](ansible/variables/docker_var/monitoring_var.template.yml) | Define **_Grafana_**, **_Prometheus_**, **_Alertmanager_**, **_Loki_**, **_Alloy_**, **_Uptime Kuma_**, and exporter settings |
+  |        [`nas_var.yml`](ansible/variables/docker_var/nas_var.template.yml)        | Define **_Nextcloud settings_** for **_self-hosted file manager_**                                                            |
+  |   [`security_var.yml`](ansible/variables/docker_var/security_var.template.yml)   | Define **_Motion settings_** for **_self-hosted security camera system_**                                                     |
+  |        [`vpn_var.yml`](ansible/variables/docker_var/vpn_var.template.yml)        | Define **_Tailscale_** and **_Nginx Proxy Manager settings_** for **_Mesh VPN service_**                                      |
 
 - **Domain variables:**
 
