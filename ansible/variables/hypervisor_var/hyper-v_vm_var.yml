@@ -118,9 +118,9 @@ hyper_v_vm_list:
     state: present
   - name: KVM-MONITOR01
     host: KVM-SRV01 
-    cpu: 2
-    memory: 4
-    storage: 100
+    cpu: 4
+    memory: 8
+    storage: 250
     generation: 2
     tpm: false
     iso_source: /opt/ansible/installation-files/ubuntu_server_26.04_unattend.iso
