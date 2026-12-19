@@ -1,0 +1,24 @@
+---
+# Reference: https://github.com/louislam/uptime-kuma/wiki/%F0%9F%94%A7-How-to-Install#-docker-compose
+- name: Uptime Kuma Directory Creation
+  ansible.builtin.file:
+    path: "{{ uptime_kuma_parent_dir }}"
+    state: directory
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+    mode: '0755'
+
+- name: Uptime Kuma Docker Compose File Creation
+  ansible.builtin.template:
+    src: docker-compose.yml.j2
+    dest: "{{ uptime_kuma_parent_dir }}/docker-compose.yml"
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+    mode: '0644'
+
+- name: Uptime Kuma Deployment
+  community.docker.docker_compose_v2:
+    project_src: "{{ uptime_kuma_parent_dir }}"
+    pull: "{{ docker_image_pull_action }}"
+    state: present
+    remove_orphans: true
