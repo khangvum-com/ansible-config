@@ -1,0 +1,50 @@
+---
+# Reference: https://grafana.com/docs/loki/latest/setup/install/docker/
+- name: Loki Directory Creation
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+    mode: '0755'
+  loop:
+    - "{{ loki_parent_dir }}"
+    - "{{ loki_parent_dir }}/config"
+
+- name: Loki Data Directory Creation
+  ansible.builtin.file:
+    path: "{{ loki_parent_dir }}/data"
+    state: directory
+    owner: "10001"
+    group: "10001"
+    mode: '0750'
+
+- name: Loki Configuration File Creation
+  ansible.builtin.template:
+    src: loki.yml.j2
+    dest: "{{ loki_parent_dir }}/config/loki.yml"
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+    mode: '0644'
+  register: loki_config_file
+
+- name: Loki Docker Compose File Creation
+  ansible.builtin.template:
+    src: docker-compose.yml.j2
+    dest: "{{ loki_parent_dir }}/docker-compose.yml"
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+    mode: '0644'
+
+- name: Loki Deployment
+  community.docker.docker_compose_v2:
+    project_src: "{{ loki_parent_dir }}"
+    pull: "{{ docker_image_pull_action }}"
+    state: present
+    remove_orphans: true
+
+- name: Loki Restart If Needed
+  community.docker.docker_container:
+    name: loki
+    restart: true
+  when: loki_config_file.changed
