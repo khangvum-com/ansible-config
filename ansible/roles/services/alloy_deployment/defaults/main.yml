@@ -1,0 +1,3 @@
+---
+alloy_parent_dir: "/home/{{ ansible_user }}/docker/alloy"
+alloy_docker_log_dir: /var/snap/docker/common/var-lib-docker/containers

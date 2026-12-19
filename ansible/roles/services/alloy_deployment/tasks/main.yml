@@ -1,0 +1,39 @@
+---
+# Reference: https://grafana.com/docs/alloy/latest/set-up/install/docker/
+- name: Alloy Directory Creation
+  ansible.builtin.file:
+    path: "{{ alloy_parent_dir }}"
+    state: directory
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+    mode: '0755'
+
+- name: Alloy Configuration File Creation
+  ansible.builtin.template:
+    src: config.alloy.j2
+    dest: "{{ alloy_parent_dir }}/config.alloy"
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+    mode: '0644'
+  register: alloy_config_file
+
+- name: Alloy Docker Compose File Creation
+  ansible.builtin.template:
+    src: docker-compose.yml.j2
+    dest: "{{ alloy_parent_dir }}/docker-compose.yml"
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+    mode: '0644'
+
+- name: Alloy Deployment
+  community.docker.docker_compose_v2:
+    project_src: "{{ alloy_parent_dir }}"
+    pull: "{{ docker_image_pull_action }}"
+    state: present
+    remove_orphans: true
+
+- name: Alloy Restart If Needed
+  community.docker.docker_container:
+    name: alloy
+    restart: true
+  when: alloy_config_file.changed
