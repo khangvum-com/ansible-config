@@ -1,6 +1,6 @@
 ---
-# Reference: https://docs.techdox.nz/prometheus/
-- name: prometheus Directory Creation
+# Reference: https://prometheus.io/docs/prometheus/latest/installation/#using-docker
+- name: Prometheus Directory Creation
   ansible.builtin.file:
     path: "{{ item }}"
     state: directory
@@ -20,6 +20,15 @@
     mode: '0644'
   register: prometheus_config_file
 
+- name: Prometheus Alert Rules File Creation
+  ansible.builtin.template:
+    src: rules.yml.j2
+    dest: "{{ prometheus_parent_dir }}/prometheus/rules.yml"
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+    mode: '0644'
+  register: prometheus_rules_file
+
 - name: Docker Compose File Creation
   ansible.builtin.template:
     src: docker-compose.yml.j2
@@ -33,7 +42,7 @@
   ansible.builtin.command:
     cmd: docker-compose down
     chdir: "{{ prometheus_parent_dir }}"
-  when: prometheus_config_file.changed
+  when: prometheus_config_file.changed or prometheus_rules_file.changed
 
 - name: Prometheus Deployment
   community.docker.docker_compose_v2:
@@ -47,4 +56,4 @@
   community.docker.docker_container:
     name: prometheus
     restart: true
-  when: prometheus_config_file.changed
+  when: prometheus_config_file.changed or prometheus_rules_file.changed

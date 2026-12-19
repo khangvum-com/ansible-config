@@ -1,0 +1,12 @@
+---
+groups:
+  - name: infrastructure
+    rules:
+      - alert: PrometheusTargetDown
+        expr: up == 0
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "{% raw %}{{ $labels.instance }} is down{% endraw %}"
+          description: "A scrape target has been unreachable for more than 5 minutes."
