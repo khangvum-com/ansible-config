@@ -1,0 +1,20 @@
+local.file_match "docker" {
+  path_targets = [
+    {
+      "__path__" = "/var/lib/docker/containers/*/*-json.log",
+      "job" = "docker",
+      "host" = "{{ inventory_hostname }}",
+    },
+  ]
+}
+
+loki.source.file "docker" {
+  targets    = local.file_match.docker.targets
+  forward_to = [loki.write.default.receiver]
+}
+
+loki.write "default" {
+  endpoint {
+    url = "http://{{ hostvars['KVM-MONITOR01'].ansible_host }}:3100/loki/api/v1/push"
+  }
+}
