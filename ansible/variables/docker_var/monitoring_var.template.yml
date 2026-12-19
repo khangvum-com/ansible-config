@@ -3,5 +3,8 @@
 grafana_authentik_client_id: {{ GRAFANA_AUTHENTIK_CLIENT_ID }}
 grafana_authentik_client_secret: {{ GRAFANA_AUTHENTIK_CLIENT_SECRET }}
 
+# Alertmanager
+alertmanager_smtp_auth_password: {{ ALERTMANAGER_GMAIL_APP_PASSWORD }}
+
 # SNMP Exporter
 snmp_community: {{ SNMP_COMMUNITY }}
