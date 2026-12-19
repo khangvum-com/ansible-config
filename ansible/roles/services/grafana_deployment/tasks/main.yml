@@ -1,16 +1,28 @@
 ---
-# Reference: https://docs.techdox.nz/grafana/
+# Reference: https://grafana.com/docs/grafana/latest/setup-grafana/installation/docker/
 - name: Linux Variables Load
   ansible.builtin.include_vars:
     file: ../../../variables/os_var/linux_var.yml
 
-- name: grafana Directory Creation
+- name: Grafana Directory Creation
   ansible.builtin.file:
-    path: "{{ grafana_parent_dir }}"
+    path: "{{ item }}"
     state: directory
     owner: "{{ ansible_user }}"
     group: "{{ ansible_user }}"
     mode: '0755'
+  loop:
+    - "{{ grafana_parent_dir }}"
+    - "{{ grafana_parent_dir }}/provisioning/datasources"
+
+- name: Grafana Loki Data Source Provisioning
+  ansible.builtin.template:
+    src: datasources.yml.j2
+    dest: "{{ grafana_parent_dir }}/provisioning/datasources/loki.yml"
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+    mode: '0644'
+  register: grafana_datasource_file
 
 - name: Docker Compose File Creation
   ansible.builtin.template:
@@ -27,4 +39,10 @@
     pull: "{{ docker_image_pull_action }}"
     state: present
     remove_orphans: true
+
+- name: Grafana Restart If Data Source Configuration Changes
+  community.docker.docker_container:
+    name: grafana
+    restart: true
+  when: grafana_datasource_file.changed
     
