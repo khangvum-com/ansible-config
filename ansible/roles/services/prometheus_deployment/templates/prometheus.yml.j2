@@ -39,6 +39,7 @@ scrape_configs:
         labels:
           host_type: "{{ 'Server' if host == 'KVM-SRV01' else 'VM' }}"
 {% endfor %}
+{% if esxi_reachable | default(false) %}
   # Job 4: ESXi Monitoring (using SNMP Exporter)
   - job_name: snmp_exporter
     metrics_path: /snmp
@@ -54,3 +55,4 @@ scrape_configs:
         target_label: instance
       - target_label: __address__
         replacement: {{ hostvars['KVM-MONITOR01'].ansible_host }}:9116
+{% endif %}
