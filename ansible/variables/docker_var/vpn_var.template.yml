@@ -25,6 +25,9 @@ docker_services:
   - name: adguardhome
     forward_host: "{{ hostvars['KVM-MGMT01'].ansible_host }}"
     forward_port: 3001
+  - name: alertmanager
+    forward_host: "{{ hostvars['KVM-MONITOR01'].ansible_host }}"
+    forward_port: 9093
   - name: authentik
     forward_host: "{{ hostvars['KVM-IAM01'].ansible_host }}"
     forward_port: 9000
@@ -65,3 +68,6 @@ docker_services:
   - name: supabase
     forward_host: "{{ hostvars['KVM-DB02'].ansible_host }}"
     forward_port: 8000
+  - name: uptimekuma
+    forward_host: "{{ hostvars['KVM-MONITOR01'].ansible_host }}"
+    forward_port: 3001
