@@ -1,0 +1,2 @@
+---
+uptime_kuma_parent_dir: "/home/{{ ansible_user }}/docker/uptime-kuma"

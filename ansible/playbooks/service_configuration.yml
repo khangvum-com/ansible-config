@@ -49,11 +49,23 @@
       when: inventory_hostname == "KVM-NAS01"
     # KVM-MONITOR01
     - include_role:
+        name: alertmanager_deployment
+      when: inventory_hostname == "KVM-MONITOR01"
+    - include_role:
+        name: loki_deployment
+      when: inventory_hostname == "KVM-MONITOR01"
+    - include_role:
         name: grafana_deployment
+      when: inventory_hostname == "KVM-MONITOR01"
+    - include_role:
+        name: uptime_kuma_deployment
       when: inventory_hostname == "KVM-MONITOR01"
     - include_role:
         name: prometheus_deployment
       when: inventory_hostname == "KVM-MONITOR01"
+    - include_role:
+        name: alloy_deployment
+      when: "'linux' in group_names"
     - include_role:
         name: snmp_exporter_deployment
       when:

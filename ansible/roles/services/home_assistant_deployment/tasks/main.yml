@@ -14,27 +14,6 @@
   loop:
     - "{{ home_assistant_parent_dir }}"
     - "{{ home_assistant_parent_dir }}/config"
-    - "{{ home_assistant_parent_dir }}/config/custom_components/hacs"
-
-- name: HACS (Home Assistant Community Store) File Check
-  ansible.builtin.stat:
-    path: "{{ home_assistant_parent_dir }}/config/custom_components/hacs/manifest.json"
-  register: hacs_file_check
-
-- name: Unzip Package Installation
-  ansible.builtin.package:
-    name: unzip
-
-- name: HACS Integration Download and Extraction
-  ansible.builtin.unarchive:
-    src: https://github.com/hacs/integration/releases/latest/download/hacs.zip
-    dest: "{{ home_assistant_parent_dir }}/config/custom_components/hacs"
-    creates: "{{ home_assistant_parent_dir }}/config/custom_components/hacs/manifest.json"
-    remote_src: true
-    owner: "{{ ansible_user }}"
-    group: "{{ ansible_user }}"
-  register: hacs_download
-  when: not hacs_file_check.stat.exists
 
 - name: Docker Compose File Creation
   ansible.builtin.template:
@@ -65,7 +44,4 @@
   community.docker.docker_container:
     name: homeassistant
     restart: true
-  when: >
-    docker_compose_file.changed or 
-    home_assistant_config_file.changed or
-    hacs_download.changed
+  when: docker_compose_file.changed or home_assistant_config_file.changed

@@ -1,0 +1,18 @@
+---
+services:
+  alertmanager:
+    image: prom/alertmanager:latest
+    container_name: alertmanager
+    restart: unless-stopped
+    user: "65534:65534"
+    command:
+      - --config.file=/etc/alertmanager/alertmanager.yml
+      - --storage.path=/alertmanager
+    volumes:
+      - ./alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+      - ./smtp-password:/run/secrets/alertmanager_smtp_password:ro
+      - alertmanager_data:/alertmanager
+    ports:
+      - "{{ ansible_host }}:9093:9093"
+volumes:
+  alertmanager_data: {}

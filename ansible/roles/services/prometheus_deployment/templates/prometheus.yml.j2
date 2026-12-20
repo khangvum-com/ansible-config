@@ -6,10 +6,13 @@ global:
 alerting:
   alertmanagers:
     - static_configs:
-       - targets: []
+        - targets:
+            - {{ hostvars['KVM-MONITOR01'].ansible_host }}:9093
       scheme: http
       timeout: 10s
       api_version: v2
+rule_files:
+  - /etc/prometheus/rules.yml
 scrape_configs:
   # Job 1: Prometheus Self-Monitoring
   - job_name: prometheus
@@ -25,18 +28,16 @@ scrape_configs:
   - job_name: node_exporter
     static_configs:
       - targets:
-{% for host in groups['containers'] %}
+{% for host in groups['linux'] %}
         - {{ hostvars[host].ansible_host }}:9100
 {% endfor %}
   # Job 3: Windows Monitoring
   - job_name: windows_exporter
     static_configs:
-{% for host in groups['all'] %}
-{% if host not in groups['containers'] and hostvars[host].v_switches is defined %}
+{% for host in groups['windows'] %}
       - targets: [{{ hostvars[host].ansible_host }}:9182]
         labels:
           host_type: "{{ 'Server' if host == 'KVM-SRV01' else 'VM' }}"
-{% endif %}
 {% endfor %}
   # Job 4: ESXi Monitoring (using SNMP Exporter)
   - job_name: snmp_exporter

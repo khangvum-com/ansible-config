@@ -1,0 +1,18 @@
+---
+services:
+  alloy:
+    image: grafana/alloy:latest
+    container_name: alloy
+    restart: unless-stopped
+    user: "0:0"
+    command:
+      - run
+      - --server.http.listen-addr=0.0.0.0:12345
+      - --storage.path=/var/lib/alloy/data
+      - /etc/alloy/config.alloy
+    volumes:
+      - ./config.alloy:/etc/alloy/config.alloy:ro
+      - "{{ alloy_docker_log_dir }}:/var/lib/docker/containers:ro"
+      - alloy_data:/var/lib/alloy/data
+volumes:
+  alloy_data: {}
